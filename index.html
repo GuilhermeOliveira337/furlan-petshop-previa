@@ -58,8 +58,8 @@ a{color:inherit;text-decoration:none}
 .pill-sm{padding:9px 16px;font-size:13.5px}
 
 /* ---------- nav ---------- */
-header.nav{position:sticky;top:0;z-index:40;background:rgba(250,247,241,.86);
-  backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+header.nav{position:sticky;top:0;z-index:40;background:rgba(250,247,241,.95);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;gap:26px;height:70px}
 .brand{display:flex;align-items:center;gap:11px}
 .brand .badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(150deg,#24456f,var(--navy));
@@ -192,9 +192,11 @@ footer a:hover{opacity:1;color:var(--gold-soft)}
 @media(max-width:720px){.foot-top{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 
 /* ---------- cart drawer ---------- */
-.scrim{position:fixed;inset:0;background:rgba(21,42,69,.42);backdrop-filter:blur(2px);opacity:0;visibility:hidden;
+.scrim{position:fixed;inset:0;background:rgba(21,42,69,.5);opacity:0;visibility:hidden;
   transition:opacity .3s;z-index:60}
 .scrim.on{opacity:1;visibility:visible}
+body.locked{overflow:hidden}
+body.locked .hfloat{animation:none}
 .drawer{position:fixed;top:0;right:0;height:100%;width:400px;max-width:92vw;background:var(--cream);z-index:70;
   transform:translateX(102%);transition:transform .34s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow-float)}
 .drawer.on{transform:translateX(0)}
@@ -585,8 +587,8 @@ function addToCart(id){const p=CAT.find(x=>x.id===id);if(!p||p.stock===0)return;
   const it=cart.find(x=>x.id===id);if(it)it.q++;else cart.push({...p,q:1});
   updCount();renderCart();toast(`${p.nm.split(" ").slice(0,2).join(" ")} adicionado 🛒`)}
 function updCount(){const n=cart.reduce((s,x)=>s+x.q,0);const c=document.getElementById("cartCount");c.textContent=n;c.classList.toggle("on",n>0)}
-function openCart(){renderCart();document.getElementById("scrim").classList.add("on");document.getElementById("drawer").classList.add("on")}
-function closeCart(){document.getElementById("scrim").classList.remove("on");document.getElementById("drawer").classList.remove("on")}
+function openCart(){renderCart();document.getElementById("scrim").classList.add("on");document.getElementById("drawer").classList.add("on");document.body.classList.add("locked")}
+function closeCart(){document.getElementById("scrim").classList.remove("on");document.getElementById("drawer").classList.remove("on");document.body.classList.remove("locked")}
 function chQty(id,d){const it=cart.find(x=>x.id===id);if(!it)return;it.q+=d;if(it.q<=0)cart=cart.filter(x=>x.id!==id);updCount();renderCart()}
 function rmItem(id){cart=cart.filter(x=>x.id!==id);updCount();renderCart()}
 const subtotal=()=>cart.reduce((s,x)=>s+x.price*x.q,0);
@@ -635,8 +637,8 @@ function pickFrete(i){freteSel={...FRETE[i]};renderFreteOpts();renderCart()}
 /* ---------- checkout ---------- */
 function startCheckout(){if(!cart.length){toast("Adicione um produto primeiro 🛒");return}
   if(!freteSel){freteSel={...FRETE[0]}}
-  closeCart();coStep=0;payMethod="pix";document.getElementById("modal").classList.add("on");renderCheckout()}
-function closeCheckout(){document.getElementById("modal").classList.remove("on")}
+  closeCart();coStep=0;payMethod="pix";document.getElementById("modal").classList.add("on");document.body.classList.add("locked");renderCheckout()}
+function closeCheckout(){document.getElementById("modal").classList.remove("on");document.body.classList.remove("locked")}
 function setSteps(){const s=document.getElementById("coSteps");[...s.children].forEach((i,ix)=>{i.className="";if(ix<coStep)i.className="done";else if(ix===coStep)i.className="on"})}
 function renderCheckout(){
   setSteps();
